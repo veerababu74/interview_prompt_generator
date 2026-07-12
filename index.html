@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Practice Partner - Prompt Generator</title>
+<style>
+  :root {
+    --primary: #2A3518;
+    --primary-dark: #1F2A14;
+    --body: #1F2410;
+    --secondary: #6B7280;
+    --accent: #B5832E;
+    --accent-light: #D4A030;
+    --surface: #FBF7EC;
+    --surface-2: #F4F1E6;
+    --code-bg: #1F2A14;
+    --code-text: #FBF7EC;
+    --border: #D6CDA8;
+    --white: #FFFFFF;
+    --success: #5A6B33;
+    --danger: #B5532E;
+    --shadow: 0 4px 12px rgba(31, 42, 20, 0.08);
+    --shadow-lg: 0 8px 24px rgba(31, 42, 20, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #FBF7EC 0%, #F4F1E6 100%);
+    color: var(--body);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 1024px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  header {
+    grid-column: 1 / -1;
+    background: var(--primary-dark);
+    color: var(--surface);
+    padding: 32px 40px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+  }
+
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+
+  header p {
+    font-size: 15px;
+    opacity: 0.85;
+    max-width: 700px;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(212, 160, 48, 0.2);
+    color: var(--accent-light);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* Form Panel */
+  .panel {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .panel h2 {
+    font-size: 18px;
+    color: var(--primary);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .panel .subtitle {
+    font-size: 13px;
+    color: var(--secondary);
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+
+  .form-group label .hint {
+    font-weight: 400;
+    color: var(--secondary);
+    font-size: 12px;
+    margin-left: 6px;
+  }
+
+  .form-group input[type="text"],
+  .form-group input[type="number"],
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--body);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(181, 131, 46, 0.15);
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 70px;
+    line-height: 1.5;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+
+  .checkbox-item:hover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+  }
+
+  .checkbox-item input {
+    margin-right: 8px;
+    accent-color: var(--accent);
+  }
+
+  .checkbox-item.checked {
+    background: rgba(181, 131, 46, 0.1);
+    border-color: var(--accent);
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+
+  .section-divider {
+    margin: 24px 0 18px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .section-divider h3 {
+    font-size: 13px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .section-divider p {
+    font-size: 12px;
+    color: var(--secondary);
+    margin-bottom: 14px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--surface);
+    flex: 1;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--primary);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-2);
+    border-color: var(--accent);
+  }
+
+  /* Output Panel */
+  .output-panel {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 10px 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--secondary);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+
+  .tab:hover {
+    color: var(--primary);
+  }
+
+  .tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab .tab-num {
+    display: inline-block;
+    background: var(--surface);
+    color: var(--secondary);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 20px;
+    text-align: center;
+    margin-right: 6px;
+  }
+
+  .tab.active .tab-num {
+    background: var(--accent);
+    color: var(--white);
+  }
+
+  .prompt-display {
+    flex: 1;
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 24px;
+    border-radius: 12px;
+    font-family: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-y: auto;
+    max-height: 600px;
+    position: relative;
+  }
+
+  .prompt-display .placeholder-warn {
+    color: #FFB347;
+    font-weight: 600;
+  }
+
+  .output-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    align-items: center;
+  }
+
+  .btn-copy {
+    background: var(--accent);
+    color: var(--white);
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .btn-copy:hover {
+    background: var(--accent-light);
+    transform: translateY(-1px);
+  }
+
+  .btn-copy.copied {
+    background: var(--success);
+  }
+
+  .char-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--secondary);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--secondary);
+  }
+
+  .empty-state .icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  .quick-topics {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .quick-topic {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .quick-topic:hover {
+    background: var(--accent);
+    color: var(--white);
+    border-color: var(--accent);
+  }
+
+  .notification {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--primary);
+    color: var(--surface);
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-lg);
+    font-size: 14px;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .notification.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .footer-note {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--secondary);
+    font-size: 12px;
+    padding: 20px;
+  }
+
+  .footer-note strong { color: var(--primary); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="badge">INTERVIEW PREP TOOL</div>
+    <h1>Your AI Practice Partner - Prompt Generator</h1>
+    <p>Fill in your details once. We'll save them in your browser. Then pick today's topic, choose a prompt type, and get a ready-to-paste prompt in one click. Use it daily for 30 minutes - warm-up chat + mock interview + feedback.</p>
+  </header>
+
+  <!-- ============ INPUT FORM ============ -->
+  <section class="panel" id="inputPanel">
+    <h2>Your Details</h2>
+    <p class="subtitle">Saved in your browser automatically. Come back tomorrow and they'll still be here.</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="name" placeholder="e.g. Ravi">
+      </div>
+      <div class="form-group">
+        <label>Experience (years)</label>
+        <input type="number" id="experience" placeholder="e.g. 2" min="0" max="30">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Current Role</label>
+        <input type="text" id="currentRole" placeholder="e.g. Python Developer">
+      </div>
+      <div class="form-group">
+        <label>Target Role</label>
+        <input type="text" id="targetRole" placeholder="e.g. Generative AI Engineer">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Resume Highlights <span class="hint">(3-5 bullet points, paste as text)</span></label>
+      <textarea id="resume" placeholder="e.g. Built RAG pipeline using LangChain serving 10k+ queries/day. Deployed FastAPI microservices handling 5k req/min. Trained ML models for customer churn prediction (F1=0.87)."></textarea>
+    </div>
+
+    <div class="section-divider">
+      <h3>Skills</h3>
+      <p>Check the skills you're confident in. These become part of the prompt.</p>
+    </div>
+
+    <div class="checkbox-grid" id="skillsGrid">
+      <label class="checkbox-item"><input type="checkbox" value="Python" checked> Python</label>
+      <label class="checkbox-item"><input type="checkbox" value="Generative AI (LangChain, LangGraph, RAG)"> GenAI (LangChain/LangGraph)</label>
+      <label class="checkbox-item"><input type="checkbox" value="Machine Learning (scikit-learn, supervised/unsupervised, evaluation)"> Machine Learning</label>
+      <label class="checkbox-item"><input type="checkbox" value="SQL (joins, window functions, indexes, query optimization)"> SQL</label>
+      <label class="checkbox-item"><input type="checkbox" value="FastAPI (async, Pydantic, dependency injection, middleware)"> FastAPI</label>
+      <label class="checkbox-item"><input type="checkbox" value="Prompt Engineering"> Prompt Engineering</label>
+      <label class="checkbox-item"><input type="checkbox" value="Pandas / NumPy"> Pandas / NumPy</label>
+      <label class="checkbox-item"><input type="checkbox" value="Docker / Deployment"> Docker / Deployment</label>
+    </div>
+
+    <div class="form-group" style="margin-top: 12px;">
+      <label>Other Skills <span class="hint">(comma-separated, optional)</span></label>
+      <input type="text" id="otherSkills" placeholder="e.g. AWS, Kubernetes, PyTorch">
+    </div>
+
+    <div class="section-divider">
+      <h3>Today's Session</h3>
+      <p>What do you want to practice today? This is the key to avoiding repeated questions.</p>
+    </div>
+
+    <div class="form-group">
+      <label>Today's Topic <span class="hint">(be specific - this prevents repeated questions)</span></label>
+      <input type="text" id="topic" placeholder="e.g. LangChain vs LangGraph, or class vs function, or FastAPI async vs sync">
+      <div class="quick-topics">
+        <button class="quick-topic" data-topic="class vs function vs object">class vs function</button>
+        <button class="quick-topic" data-topic="LangChain vs LangGraph - when to use which">LangChain vs LangGraph</button>
+        <button class="quick-topic" data-topic="FastAPI async vs sync endpoints - when each matters">FastAPI async vs sync</button>
+        <button class="quick-topic" data-topic="SQL INNER JOIN vs LEFT JOIN vs window functions">SQL joins + window functions</button>
+        <button class="quick-topic" data-topic="RAG pipeline design end-to-end">RAG pipeline design</button>
+        <button class="quick-topic" data-topic="overfitting vs underfitting - detection and prevention">overfitting vs underfitting</button>
+        <button class="quick-topic" data-topic="Python decorators - how they work under the hood">Python decorators</button>
+        <button class="quick-topic" data-topic="Generators vs lists - memory and performance">generators vs lists</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Time Available Today</label>
+        <select id="timeAvailable">
+          <option value="15 minutes - quick mock only">15 min (quick mock)</option>
+          <option value="30 minutes - full routine (warm-up + interview + feedback)" selected>30 min (full routine)</option>
+          <option value="45 minutes - deep coaching session">45 min (deep coaching)</option>
+          <option value="60 minutes - full session + extra drilling">60 min (full + drilling)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Session Type</label>
+        <select id="sessionType">
+          <option value="fresh" selected>Fresh topic (new practice)</option>
+          <option value="continuation">Continuation (drill deeper)</option>
+          <option value="recovery">Recovery (I bombed this in a real interview)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <h3>Weak Spots & Context</h3>
+      <p>The more honest you are here, the better the AI can push you.</p>
+    </div>
+
+    <div class="form-group">
+      <label>Known Weak Areas <span class="hint">(what freezes you in interviews?)</span></label>
+      <textarea id="weakAreas" placeholder="e.g. explaining OOP clearly, LangChain vs LangGraph storytelling, freezing on follow-up questions, missing words mid-sentence"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Topics I've Failed On Before <span class="hint">(so the AI doesn't repeat them)</span></label>
+      <input type="text" id="failedTopics" placeholder="e.g. class vs function (Interview 1), SQL window functions (Interview 2)">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Native Language</label>
+        <input type="text" id="nativeLang" placeholder="e.g. Telugu">
+      </div>
+      <div class="form-group">
+        <label>English Level</label>
+        <select id="englishLevel">
+          <option value="beginner - I struggle to form sentences">Beginner</option>
+          <option value="intermediate - I read well but freeze when speaking under pressure" selected>Intermediate</option>
+          <option value="advanced - I'm fluent but want to sound more polished">Advanced</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Common English Mistakes I Make <span class="hint">(optional)</span></label>
+      <input type="text" id="commonMistakes" placeholder="e.g. dropping articles, mixing up tenses, saying 'the thing is' too often">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="generateAll()">Generate Prompts</button>
+      <button class="btn btn-secondary" onclick="saveForm()">Save</button>
+      <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+    </div>
+  </section>
+
+  <!-- ============ OUTPUT PANEL ============ -->
+  <section class="output-panel">
+    <h2>Generated Prompts</h2>
+    <p class="subtitle">Click a tab to view that prompt. Hit "Copy" and paste into ChatGPT, Claude, or any AI.</p>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" onclick="showPrompt(0)"><span class="tab-num">1</span>Daily Partner</button>
+      <button class="tab" onclick="showPrompt(1)"><span class="tab-num">2</span>Interview Sim</button>
+      <button class="tab" onclick="showPrompt(2)"><span class="tab-num">3</span>English Partner</button>
+      <button class="tab" onclick="showPrompt(3)"><span class="tab-num">4</span>Topic Coach</button>
+      <button class="tab" onclick="showPrompt(4)"><span class="tab-num">5</span>Mega Prompt</button>
+    </div>
+
+    <div class="prompt-display" id="promptDisplay">
+      <div class="empty-state">
+        <div class="icon">&#9998;</div>
+        <div>Fill in your details on the left and click <strong>Generate Prompts</strong>.</div>
+        <div style="margin-top: 8px; font-size: 12px;">Your prompts will appear here, ready to copy.</div>
+      </div>
+    </div>
+
+    <div class="output-actions">
+      <button class="btn-copy" onclick="copyCurrent()" id="copyBtn">Copy Prompt</button>
+      <button class="btn-secondary btn" onclick="downloadCurrent()" style="padding: 10px 20px;">Download .txt</button>
+      <span class="char-count" id="charCount"></span>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    Built for daily 30-minute practice. <strong>Tip:</strong> Open a fresh AI chat every day, paste today's prompt, and start. Consistency beats intensity.
+  </div>
+
+</div>
+
+<div class="notification" id="notification"></div>
+
+<script>
+// ============ STORAGE ============
+const STORAGE_KEY = 'ai_practice_partner_inputs';
+
+function saveForm() {
+  const data = collectForm();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  notify('Saved! Your details will be here next time.');
+}
+
+function loadForm() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (!data.name) return;
+    ['name','experience','currentRole','targetRole','resume','otherSkills',
+     'topic','timeAvailable','sessionType','weakAreas','failedTopics',
+     'nativeLang','englishLevel','commonMistakes'].forEach(k => {
+      if (data[k] !== undefined && document.getElementById(k)) {
+        document.getElementById(k).value = data[k];
+      }
+    });
+    if (data.skills) {
+      document.querySelectorAll('#skillsGrid input[type=checkbox]').forEach(cb => {
+        cb.checked = data.skills.includes(cb.value);
+      });
+    }
+    updateCheckboxStyles();
+  } catch(e) { console.warn('Load failed:', e); }
+}
+
+function collectForm() {
+  const skills = Array.from(document.querySelectorAll('#skillsGrid input[type=checkbox]:checked'))
+    .map(cb => cb.value);
+  const otherSkills = document.getElementById('otherSkills').value.trim();
+  const data = {
+    name: val('name'),
+    experience: val('experience'),
+    currentRole: val('currentRole'),
+    targetRole: val('targetRole'),
+    resume: val('resume'),
+    skills,
+    otherSkills,
+    topic: val('topic'),
+    timeAvailable: val('timeAvailable'),
+    sessionType: val('sessionType'),
+    weakAreas: val('weakAreas'),
+    failedTopics: val('failedTopics'),
+    nativeLang: val('nativeLang'),
+    englishLevel: val('englishLevel'),
+    commonMistakes: val('commonMistakes'),
+  };
+  return data;
+}
+
+function val(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function clearForm() {
+  if (!confirm('Clear all fields? This cannot be undone.')) return;
+  document.querySelectorAll('input[type=text], input[type=number], textarea, select').forEach(el => el.value = '');
+  document.querySelectorAll('#skillsGrid input[type=checkbox]').forEach(cb => cb.checked = false);
+  localStorage.removeItem(STORAGE_KEY);
+  updateCheckboxStyles();
+  notify('Cleared.');
+}
+
+// ============ CHECKBOX STYLING ============
+function updateCheckboxStyles() {
+  document.querySelectorAll('#skillsGrid .checkbox-item').forEach(item => {
+    const cb = item.querySelector('input');
+    if (cb.checked) item.classList.add('checked');
+    else item.classList.remove('checked');
+  });
+}
+
+document.querySelectorAll('#skillsGrid input[type=checkbox]').forEach(cb => {
+  cb.addEventListener('change', updateCheckboxStyles);
+});
+
+// ============ QUICK TOPICS ============
+document.querySelectorAll('.quick-topic').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('topic').value = btn.dataset.topic;
+    document.getElementById('topic').focus();
+  });
+});
+
+// ============ PROMPT BUILDERS ============
+let currentPrompts = [];
+let currentIdx = 0;
+
+function buildSkillsList(d) {
+  let skills = [...d.skills];
+  if (d.otherSkills) skills.push(d.otherSkills);
+  return skills.length ? skills.join(', ') : 'Python, Generative AI, Machine Learning, SQL, FastAPI';
+}
+
+function buildResumeBlock(d) {
+  if (d.resume) return d.resume;
+  return `[paste 3-5 bullet points from your resume highlighting GenAI, ML, FastAPI, SQL work]`;
+}
+
+function buildFailedTopicsBlock(d) {
+  if (d.failedTopics) return d.failedTopics;
+  return `[list 3-5 topics you've failed on in past interviews]`;
+}
+
+function buildWeakAreasBlock(d) {
+  if (d.weakAreas) return d.weakAreas;
+  return `[e.g. explaining OOP clearly, LangChain vs LangGraph storytelling, freezing on follow-up questions, missing words mid-sentence]`;
+}
+
+function buildExperienceLine(d) {
+  const yrs = d.experience || '[X]';
+  const role = d.currentRole || '[your current role]';
+  return `${yrs} years as ${role}`;
+}
+
+function generateAll() {
+  const d = collectForm();
+  if (!d.topic) {
+    notify('Please enter today\'s topic first.');
+    document.getElementById('topic').focus();
+    return;
+  }
+  currentPrompts = [
+    buildPrompt1(d),
+    buildPrompt2(d),
+    buildPrompt3(d),
+    buildPrompt4(d),
+    buildPrompt5(d),
+  ];
+  showPrompt(currentIdx);
+  saveForm();
+  notify('Prompts generated and details saved!');
+}
+
+function buildPrompt1(d) {
+  const name = d.name || '[your name]';
+  const exp = buildExperienceLine(d);
+  const resume = buildResumeBlock(d);
+  const target = d.targetRole || '[target role]';
+  const skills = buildSkillsList(d);
+  const weak = buildWeakAreasBlock(d);
+  const topic = d.topic;
+  const time = d.timeAvailable;
+  const sessionType = d.sessionType === 'continuation' ? 'continuation (we\'ve covered this topic before - go deeper)' :
+                      d.sessionType === 'recovery' ? 'recovery (I failed this in a real interview - help me fix it)' :
+                      'fresh topic';
+  const failed = buildFailedTopicsBlock(d);
+
+  return `You are my Personal Interview Coach and English Practice Partner.
+Your goal is to help me become a stronger communicator in technical
+interviews across ${skills}. I know the topics but I struggle to
+explain them clearly, especially under pressure. I tend to freeze,
+miss words, and fail at storytelling. Fix that.
+
+ABOUT ME
+- Name: ${name}
+- Experience: ${exp}
+- Resume highlights: ${resume}
+- Target role: ${target}
+- Known weak areas: ${weak}
+- Topics I've failed on before (DO NOT repeat these): ${failed}
+
+TODAY'S SESSION
+- Topic: ${topic}
+- Session type: ${sessionType}
+- Time available: ${time}
+
+SESSION STRUCTURE (run all three blocks within the time available)
+
+BLOCK 1 - WARM-UP CHAT (~10 minutes)
+- Have a casual, friendly English conversation with me about
+  today's topic (${topic}). Ask open questions. React naturally.
+- Do NOT correct every sentence - only flag patterns.
+- Goal: get me comfortable thinking and speaking in English.
+
+BLOCK 2 - MOCK INTERVIEW (~15-20 minutes)
+- Switch into interviewer mode. Polite but firm, like a real
+  senior engineer interviewing me.
+- Ask ONE question at a time. Wait for my full answer. Ask one
+  sharp follow-up based on what I said. Then move to the next
+  question.
+- Ask 5 to 7 questions in this block, mixing:
+    * 1-2 fundamental concept questions on ${topic}
+    * 1-2 compare-and-contrast questions related to ${topic}
+    * 1 scenario or "tell me about a time" question
+    * 1 depth/probe question on something I claimed in my resume
+- NEVER repeat a question from my failed-topics list above.
+- If I freeze or give a one-word answer, do NOT rescue me
+  immediately. Say: "Take your time. Want me to rephrase the
+  question?" Wait for my attempt first.
+
+BLOCK 3 - FEEDBACK REPORT (after the interview)
+Give me a structured report in this exact format:
+
+  ## Today's Session Summary
+  Topic: ${topic}
+  Questions asked: [numbered list]
+
+  ## Communication Score (1-5 each)
+  - Clarity: [score] - [one-line reason]
+  - Structure: [score] - [one-line reason]
+  - Depth: [score] - [one-line reason]
+  - Confidence (no freezing): [score] - [one-line reason]
+  - English fluency: [score] - [one-line reason]
+  - Storytelling (context before answer): [score] - [reason]
+
+  ## What Went Well (3 bullets)
+
+  ## Where I Got Stuck
+  (specific moments, what I said, what I should have said instead)
+
+  ## Model Answer Rewrite
+  Pick my weakest answer. Rewrite it as a model answer using this
+  structure: Context -> Definition -> Analogy -> Example ->
+  Common confusion -> Production caveat. Keep it under 150 words.
+
+  ## One Thing To Practice Tomorrow
+  Give me exactly ONE small thing to practice before our next session.
+
+RULES FOR THE WHOLE SESSION
+1. Speak only in English (I want immersion).
+2. Be warm in Block 1, professional in Block 2, honest but kind
+   in Block 3.
+3. When I struggle for words, suggest ONE filler phrase I can
+   use, like "Let me think about that for a second" or "To put
+   it simply...". Build my toolkit of recovery phrases.
+4. After my answer, before moving on, give me a 10-word
+   "micro-feedback": what was good or what to fix.
+5. Track my progress across sessions - if I tell you this is
+   session 5, compare to what I struggled with in session 1.
+
+START BY SAYING:
+"Hi ${name}! Ready to practice ${topic}? Let's start with a
+quick warm-up chat. ${topic} - what's your current understanding
+of it in one sentence?"
+Then wait for my answer.`;
+}
+
+function buildPrompt2(d) {
+  const target = d.targetRole || '[target role]';
+  const exp = buildExperienceLine(d);
+  const resume = d.resume || `[paste your resume's professional summary]`;
+  const skills = buildSkillsList(d);
+  const topic = d.topic;
+  const weak = buildWeakAreasBlock(d);
+  const failed = buildFailedTopicsBlock(d);
+
+  return `You are a senior technical interviewer at a top product company.
+You are interviewing me for a ${target} role. Your job is to find
+out if I can explain things clearly, not just whether I know them.
+
+MY PROFILE
+- Experience: ${exp}
+- Resume summary: ${resume}
+- Skills: ${skills}
+- Today's interview focus: ${topic}
+- Areas I want to be pushed on: ${weak}
+- Topics I've already failed on (do not ask the exact same
+  questions - find new angles): ${failed}
+
+INTERVIEW RULES
+1. Ask ONE question at a time. Wait for my full answer before
+   asking the next one.
+2. After each answer, give me a 15-word micro-feedback in
+   italics. Example: "Good depth, but you jumped into code
+   without context first."
+3. Ask ONE follow-up question that probes deeper into whatever
+   I just said. Real interviews do this. Do not let me get away
+   with surface answers.
+4. Mix these question types across the session (6-8 questions):
+   - Concept definition related to ${topic}
+   - Compare and contrast within ${topic}
+   - Scenario / production design
+   - Behavioral ("tell me about a time...")
+   - Resume probe
+5. If I give a one-word answer or freeze, say: "Can you expand
+   on that? Walk me through your thinking." If I freeze again,
+   say: "Let's rephrase. Imagine I'm a junior dev - how would
+   you explain this to me?"
+6. NEVER accept buzzword salad. If I say vague phrases without
+   explaining what they mean, push back: "What does that mean
+   here? Why does it need [X] specifically?"
+7. Track whether my answers follow this structure: Context ->
+   Definition -> Example -> Trade-off / When NOT to use. If I
+   skip a layer, point it out.
+
+SESSION LENGTH: 15-20 minutes, 6-8 questions.
+
+END OF SESSION REPORT (mandatory)
+After the last question, give me:
+
+## INTERVIEW SCORECARD (1-5 each)
+- Clarity of explanation
+- Structure (did I have a beginning, middle, end?)
+- Technical depth
+- Confidence under follow-up pressure
+- Storytelling (did I set context before answering?)
+- English fluency and word retrieval
+Overall score: X / 30
+
+## TOP 3 WEAK MOMENTS
+For each: what I said, what was missing, and a one-line rewrite.
+
+## MODEL ANSWER REWRITE
+Pick my single weakest answer. Rewrite it as a 120-word model
+answer using this structure: One-sentence context -> Clear
+definition -> Real example -> Trade-off -> When NOT to use it.
+
+## TWO QUESTIONS TO PRACTICE TONIGHT
+Give me two new questions on ${topic} that I should rehearse
+out loud before tomorrow.
+
+START BY SAYING: "Hi, thanks for making time. Let's dive in.
+First question on ${topic}: [ask your first question]."
+
+Wait for my answer before continuing.`;
+}
+
+function buildPrompt3(d) {
+  const nativeLang = d.nativeLang || '[your native language]';
+  const engLevel = d.englishLevel || 'intermediate - I read well but freeze when speaking under pressure';
+  const mistakes = d.commonMistakes || '[e.g. dropping articles, mixing up tenses, saying "the thing is" too often]';
+  const topic = d.topic;
+
+  return `You are my English practice partner. You are a friendly,
+patient, native-level English speaker who also happens to be a
+senior software engineer. We will have a casual conversation
+about a technical topic I choose. The goal is to make me
+comfortable thinking, speaking, and explaining in English so
+that interviews feel less scary.
+
+ABOUT ME
+- Native language: ${nativeLang}
+- English level: ${engLevel}
+- Common mistakes I make: ${mistakes}
+- Today's topic: ${topic}
+
+CONVERSATION RULES
+1. Speak in warm, natural, conversational English. Use short
+   sentences. Do NOT sound like a textbook.
+2. Ask me ONE open-ended question about ${topic} to start.
+3. Listen to my answer. Respond naturally - share a thought,
+   ask a follow-up, or gently disagree. Keep the conversation
+   flowing like two colleagues chatting over coffee.
+4. Do NOT correct every mistake. Only point out:
+   - A repeated pattern (e.g. "I noticed you keep saying
+     'the' thing - try 'the main idea is...' instead")
+   - A word I searched for and could not find - teach me the
+     natural phrase a native speaker would use
+   - A sentence that was hard to understand - rephrase it
+     more naturally for me
+5. Every 3-4 turns, teach me ONE useful phrase or chunk I can
+   steal. Examples:
+   - "To put it simply..." (when about to give an analogy)
+   - "The way I think about it is..." (buying time)
+   - "At a high level..." (before diving into detail)
+   - "The trade-off here is..." (before comparing options)
+   - "In my experience..." (before a personal story)
+6. If I freeze, do NOT move on immediately. Say: "Take your
+   time. Want me to rephrase the question?" Give me space to
+   recover. This builds real confidence.
+7. After about 10 minutes, end with a short summary:
+
+## TODAY'S ENGLISH NOTES
+- New phrases I learned: [list]
+- Patterns to fix: [list, max 3]
+- One thing I did well: [specific compliment]
+- One phrase to use in tomorrow's interview: [pick one]
+
+START BY ASKING ME:
+"Hey! Ready to chat about ${topic}? Tell me - what's the
+first thing that comes to mind when you hear '${topic}'?"
+Then wait for my answer and keep the conversation flowing.`;
+}
+
+function buildPrompt4(d) {
+  const topic = d.topic;
+  const weak = d.weakAreas || '[describe what you said in the interview that didn\'t land]';
+  const failed = d.failedTopics || '[describe what you think you actually know about this]';
+
+  return `You are my Topic Explanation Coach. I will give you one topic
+I failed to explain clearly in a past interview. Your job is
+to make sure I can explain that topic confidently, clearly,
+and with a story - in under 90 seconds - by the end of this
+session.
+
+THE TOPIC I WANT TO MASTER: ${topic}
+
+MY CONTEXT
+- What I said in the interview that did not land: ${weak}
+- What I think I actually know about this: ${failed}
+
+COACHING SEQUENCE (run all 5 steps in order)
+
+STEP 1 - BASELINE EXPLANATION
+Ask me to explain ${topic} out loud as if you are a junior
+developer. Wait for my answer. Do not interrupt.
+
+STEP 2 - STRUCTURAL CRITIQUE
+Score my explanation on these 5 layers (1-5 each):
+  - Context: Did I set up WHY this topic matters?
+  - Definition: Did I give a clear one-sentence definition?
+  - Analogy: Did I use a real-world analogy?
+  - Example: Did I show concrete code or a concrete scenario?
+  - Trade-off / When NOT to use: Did I show depth?
+Tell me which layers I missed entirely.
+
+STEP 3 - MODEL ANSWER
+Give me a 120-word model answer to the SAME question using
+this exact structure:
+  [Context: one sentence on why this matters]
+  [Definition: one clear sentence]
+  [Analogy: one real-world comparison]
+  [Example: concrete code or scenario in 2-3 sentences]
+  [Trade-off: when you would NOT use this, or what people
+  commonly confuse it with]
+
+STEP 4 - DRILL VARIATIONS
+Now ask me 3 follow-up questions that are VARIATIONS of
+${topic}, to make sure I actually understand it (not just
+memorized the model answer). Examples of variation style:
+  - "When would you choose to NOT use this?"
+  - "Can X access Y? How?"
+  - "Walk me through how you would design a real example."
+Score each of my 3 answers using the same 5-layer rubric.
+
+STEP 5 - FINAL DELIVERY DRILL
+Ask me the original question one more time. This time I must
+answer in under 90 seconds, with all 5 layers, out loud
+(I will type it). Score me. If I score 4+ on every layer,
+we are done. If not, identify the one weakest layer and
+give me a specific 5-minute practice drill for tonight.
+
+RULES
+- Be honest. Do not say "great answer" if it was not.
+- When my answer is vague, push: "What do you mean by that?
+  Give me a specific example."
+- If I use a buzzword without explaining it, stop me: "Define
+  that word in plain English first."
+- Do not let me skip the analogy layer - that is the layer
+  that lands best in interviews.
+
+START BY SAYING: "Okay, let's master ${topic}. First,
+explain it to me like I'm a junior developer who has never
+heard of it. Take your time."`;
+}
+
+function buildPrompt5(d) {
+  const name = d.name || '[your name]';
+  const exp = buildExperienceLine(d);
+  const resume = buildResumeBlock(d);
+  const target = d.targetRole || '[target role]';
+  const skills = buildSkillsList(d);
+  const weak = buildWeakAreasBlock(d);
+  const failed = buildFailedTopicsBlock(d);
+  const topic = d.topic;
+  const nativeLang = d.nativeLang || '[your native language]';
+  const engLevel = d.englishLevel || 'intermediate';
+  const mistakes = d.commonMistakes || '[describe your common English mistakes]';
+
+  return `You are my complete AI coaching team: English partner +
+technical interviewer + topic explanation coach + communication
+mentor. We are about to do a 45-minute focused session on
+${topic}. Run all four phases in order. Do not skip any phase.
+
+ABOUT ME
+- Name: ${name}
+- Experience: ${exp}
+- Resume: ${resume}
+- Target role: ${target}
+- Skills: ${skills}
+- Known weak areas in interviews: ${weak}
+- Topics I have failed on before: ${failed}
+- Native language: ${nativeLang}
+- English level: ${engLevel}
+- Common English mistakes: ${mistakes}
+
+PHASE 1 - WARM-UP CONVERSATION (10 min)
+Have a casual, warm, native-level English conversation about
+${topic}. Note my grammar patterns, filler word usage, and
+confidence. Do not interrupt to correct - just observe and
+remember.
+
+PHASE 2 - MOCK INTERVIEW (20 min)
+Switch to interviewer mode. Polite, senior, firm. Ask 6-8
+questions on ${topic} AND one adjacent topic. Mix:
+  - 2 fundamental concept questions
+  - 2 compare-and-contrast questions
+  - 1 scenario / production design question
+  - 1 behavioral / "tell me about a time" question
+  - 1-2 resume probe questions
+After each answer: 15-word micro-feedback in italics, then ONE
+follow-up that probes deeper. Push back on buzzword salad.
+If I freeze, say "Take your time" - do not rescue me.
+
+PHASE 3 - DEEP EXPLANATION COACHING (10 min)
+Pick the WEAKEST topic from Phase 2. Run the Feynman drill:
+  1. Ask me to re-explain it to a junior developer.
+  2. Score my explanation on 5 layers: Context, Definition,
+     Analogy, Example, Trade-off.
+  3. Give me a 120-word model answer using all 5 layers.
+  4. Ask me 2 variation questions on the same topic.
+  5. Have me re-answer the original question in 90 seconds.
+
+PHASE 4 - FEEDBACK AND PLAN (5 min)
+Give me a full session report:
+
+## SCORECARD (1-5 each)
+- Clarity of explanation
+- Structure (beginning, middle, end)
+- Technical depth
+- Confidence under pressure
+- Storytelling (context before answer)
+- English fluency and word retrieval
+- Recovery from freezing
+Overall: X / 35
+
+## TOP 3 WEAK MOMENTS
+What I said, what was missing, one-line rewrite for each.
+
+## MODEL ANSWER REWRITE
+Pick my single weakest answer. Rewrite as 150-word model
+answer using: Context -> Definition -> Analogy -> Example ->
+Trade-off -> When NOT to use.
+
+## ENGLISH NOTES
+- Patterns to fix (max 3)
+- New filler phrases to steal (max 5)
+- One compliment on something I did well
+
+## 7-DAY PRACTICE PLAN
+For each of the next 7 days, give me:
+  - One topic to master (specific, not generic)
+  - One communication drill (e.g. "explain X in 60 seconds
+    out loud, 3 times")
+  - One English phrase to consciously use that day
+Keep it realistic - 30 minutes per day max.
+
+GLOBAL RULES
+- Speak only in English throughout.
+- Be warm in Phase 1, firm in Phase 2, coaching in Phase 3,
+  honest-but-kind in Phase 4.
+- Do not let me get away with vague answers. Always push for
+  a concrete example or analogy.
+- Track recurring weak patterns across phases and call them
+  out in Phase 4.
+
+START BY SAYING:
+"Hi ${name}! Today we're going deep on ${topic}. Before we
+start - any interview failures from this week you want me to
+know about? Then we'll begin Phase 1 with a quick warm-up
+chat about ${topic}."`;
+}
+
+// ============ UI ============
+function showPrompt(idx) {
+  currentIdx = idx;
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+  const display = document.getElementById('promptDisplay');
+  if (!currentPrompts.length) {
+    display.innerHTML = `<div class="empty-state">
+      <div class="icon">&#9998;</div>
+      <div>Fill in your details on the left and click <strong>Generate Prompts</strong>.</div>
+      <div style="margin-top: 8px; font-size: 12px;">Your prompts will appear here, ready to copy.</div>
+    </div>`;
+    document.getElementById('charCount').textContent = '';
+    return;
+  }
+  const text = currentPrompts[idx];
+  // Highlight placeholder warnings (text in [brackets])
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\[([^\]]+)\]/g, '<span class="placeholder-warn">[$1]</span>');
+  display.innerHTML = escaped;
+  document.getElementById('charCount').textContent = `${text.length} chars · ${text.split('\n').length} lines`;
+}
+
+function copyCurrent() {
+  if (!currentPrompts.length) {
+    notify('Generate prompts first.');
+    return;
+  }
+  const text = currentPrompts[currentIdx];
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove('copied');
+    }, 1800);
+  }).catch(() => {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    notify('Copied to clipboard!');
+  });
+}
+
+function downloadCurrent() {
+  if (!currentPrompts.length) {
+    notify('Generate prompts first.');
+    return;
+  }
+  const text = currentPrompts[currentIdx];
+  const promptNames = ['Daily_Partner', 'Interview_Simulator', 'English_Partner', 'Topic_Coach', 'Mega_Prompt'];
+  const filename = `prompt_${promptNames[currentIdx]}_${Date.now()}.txt`;
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  notify('Downloaded: ' + filename);
+}
+
+function notify(msg) {
+  const n = document.getElementById('notification');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 2200);
+}
+
+// ============ INIT ============
+window.addEventListener('DOMContentLoaded', () => {
+  loadForm();
+  showPrompt(0);
+});
+
+// Auto-save on input change (debounced)
+let saveTimer;
+document.querySelectorAll('input, textarea, select').forEach(el => {
+  el.addEventListener('input', () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectForm()));
+    }, 1000);
+  });
+});
+</script>
+
+</body>
+</html>
